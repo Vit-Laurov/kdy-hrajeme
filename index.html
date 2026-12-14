@@ -222,8 +222,8 @@ html[data-theme="dark"] .wait.ok{color:var(--can-ring)}
 .who{display:grid;gap:8px}
 .whob{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--input);border-radius:12px;padding:8px 12px;font-weight:700;text-align:left}
 .whob:hover{border-color:var(--ink3)}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.st{border:2px solid transparent;border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;font-weight:700;text-align:left;font-size:15px;opacity:.75}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.st{border:2px solid transparent;border-radius:12px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;text-align:center;font-size:14px;line-height:1.25;opacity:.75;min-height:84px}
 .st i{font-size:22px}
 .st.sel{opacity:1;border-color:currentColor}
 .st:hover{opacity:1}
@@ -305,7 +305,6 @@ const AVATARS = [
 
 const STATUSES = {
   can: {label:'Můžu',                     short:'Můžu',     icon:'check'},
-  meh: {label:'Jde to, ale nehodí se mi', short:'Nehodí se',icon:'tilde'},
   try: {label:'Zkusím to zařídit',        short:'Zkusím',   icon:'question-mark'},
   no:  {label:'Nemůžu',                   short:'Nemůžu',   icon:'x'},
 };
@@ -367,7 +366,10 @@ const Store = {
     const since = iso(monday(new Date(today().getFullYear(), today().getMonth()-1, 1)));
     this.unsub.push(onSnapshot(query(collection(db,'entries'), where('date','>=',since)), snap=>{
       const m = {};
-      snap.forEach(d=>{ const e=d.data(); m[e.date+'|'+e.pid]=e; });
+      const legacy = [];
+      snap.forEach(d=>{ const e=d.data(); if(e.status==='meh'){ e.status='try'; legacy.push(e); } m[e.date+'|'+e.pid]=e; });
+      // starý stav „Nehodí se“ → „Zkusím to zařídit“ (převede se jednou v databázi)
+      legacy.forEach(e=>setDoc(doc(db,'entries',e.date+'_'+e.pid), e).catch(()=>{}));
       this.data.entries = m;
       this.got.entries = true; onData();
     }, readErr));
@@ -547,7 +549,7 @@ function renderList(){
     if(cand.length){
       h += `<div class="best">` + cand.map((x,i)=>{
         const ev=x.ev, ct=commonText(ev.common);
-        const parts = [`${ev.c.can}/${ev.total} může`]; if(ev.c.try) parts.push(`${ev.c.try} zkusí`); if(ev.c.meh) parts.push(`${ev.c.meh} nehodí se`); if(ev.c.no) parts.push(`${ev.c.no} nemůže`); if(ev.c.none) parts.push(`${ev.c.none} nevyplnil`);
+        const parts = [`${ev.c.can}/${ev.total} může`]; if(ev.c.try) parts.push(`${ev.c.try} zkusí`); if(ev.c.no) parts.push(`${ev.c.no} nemůže`); if(ev.c.none) parts.push(`${ev.c.none} nevyplnil`);
         const badge = ev.full ? `<span class="badge s-can">Všichni můžou</span>` : ev.possible ? `<span class="badge s-try">Možná</span>` : '';
         return `<button class="bcard ${i===0?'top':''} ${ev.full?'full':''}" data-edit="${iso(x.d)}">
           <div class="bh"><span class="bd">${DAYS_LONG[x.d.getDay()]} ${dLabel(x.d)}</span>${badge}</div>
