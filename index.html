@@ -136,16 +136,18 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;table-layout:fix
 .m-all{background:#639922;color:#fff}
 .ctime{display:block;font-weight:600;font-size:11px;color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ct-s,.dm-s{display:none}
-.cw{display:flex;align-items:center;justify-content:center;gap:4px}
-.cw .cell,.cw .mpill{flex:1 1 auto;min-width:0}
+/* políčko vždy uprostřed sloupce, ikonky her jen ve volném místě vpravo */
+.cw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,64px) minmax(0,1fr);align-items:center;column-gap:4px}
+.cw>.cell,.cw>.mpill{grid-column:2;width:100%;max-width:none}
+.cw>.gms,.cw>.tg{grid-column:3;justify-self:start}
 .gi{width:20px;height:20px;border-radius:5px;object-fit:cover;display:block;flex:none}
 .gms,.tg{display:flex;flex-direction:column;gap:2px;flex:none}
 .gms{height:46px;justify-content:center;align-items:center}
 .gms.n3 .gi{width:14px;height:14px;border-radius:4px}
 .gms.n4 .gi{width:10px;height:10px;border-radius:3px}
-.tg{flex-direction:row;align-items:center}
-.tg .gi{width:18px;height:18px}
-.tg.n3 .gi,.tg.n4 .gi{width:15px;height:15px;border-radius:4px}
+.tg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);gap:2px;align-items:center}
+.tg .gi{width:14px;height:14px;border-radius:4px}
+.tg.n1 .gi{width:20px;height:20px;border-radius:5px}
 .tgi{display:inline-flex;gap:3px;vertical-align:middle;margin-left:2px}
 .tgi .gi{width:18px;height:18px}
 .gpick{display:flex;flex-wrap:wrap;gap:8px}
@@ -167,14 +169,18 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;table-layout:fix
   .ct-l,.dm-l{display:none} .ct-s,.dm-s{display:inline}
   .ctime{font-size:10px}
   .me-ico{display:inline!important}
-  .gms{display:none}
-  .cell.hg::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:currentColor}
-  tr.match .cw{flex-direction:column;gap:3px}
-  .tg{flex-direction:row}
-  .tg .gi{width:16px;height:16px}
-  .tg .gi:not(:first-child){display:none}
+
 }
 .me-ico{display:none;font-size:14px;color:var(--ink2)}
+@media (max-width:960px){
+  .cw{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .cw>.cell,.cw>.mpill{max-width:64px}
+  .gms{display:none}
+  .cell.hg::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:currentColor}
+  .tg{display:flex}
+  .tg .gi,.tg.n1 .gi{width:16px;height:16px}
+  .tg .gi:not(:first-child){display:none}
+}
 
 /* list view */
 .best{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:22px}
