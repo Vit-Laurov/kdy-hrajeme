@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isTime(t) { return t is string && (t == '' || t.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')); }
+
+    // Hráči: jméno, barva, erb
+    match /players/{pid} {
+      allow read, delete: if signedIn();
+      allow create, update: if signedIn()
+        && pid.size() <= 20
+        && request.resource.data.keys().hasOnly(['name', 'color', 'avatar'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 20
+        && request.resource.data.color is string
+        && request.resource.data.color.matches('^#[0-9A-Fa-f]{6}$')
+        && request.resource.data.avatar is string
+        && request.resource.data.avatar.size() <= 20;
+    }
+
+    // Zápisy: kdo, kdy, stav, čas
+    match /entries/{eid} {
+      allow read, delete: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['date', 'pid', 'status', 'from', 'to'])
+        && request.resource.data.date is string
+        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.pid is string
+        && request.resource.data.pid.size() <= 20
+        && request.resource.data.status in ['can', 'meh', 'try', 'no']
+        && isTime(request.resource.data.from)
+        && isTime(request.resource.data.to)
+        && eid == request.resource.data.date + '_' + request.resource.data.pid;
+    }
+  }
+}

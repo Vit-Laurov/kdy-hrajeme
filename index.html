@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kdy hrajem?</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.58.0/dist/tabler-icons.min.css">
+<script>
+(function(){var t;try{t=localStorage.getItem('kdyhrajem.theme')}catch(e){}
+if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+document.documentElement.setAttribute('data-theme',t);})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#F5F2EA; --card:#FFFFFF; --ink:#24221F; --ink2:#6B665E; --ink3:#9A948A;
+  --line:#E4DED2; --line2:#D3CBBB; --accent:#3C3489; --radius:12px;
+  --can-bg:#C0DD97; --can-fg:#27500A; --can-ring:#639922;
+  --meh-bg:#FAC775; --meh-fg:#633806; --meh-ring:#BA7517;
+  --try-bg:#B5D4F4; --try-fg:#0C447C; --try-ring:#378ADD;
+  --no-bg:#F7C1C1;  --no-fg:#791F1F;  --no-ring:#E24B4A;
+  --soft:#FBFAF6; --seg:#EAE5D9; --input:#FFFFFF; --you-bg:#EEEDFE; --confirm-bg:#FCEBEB;
+  --full-bg:#EAF3DE; --full-bg-h:#E1EED0;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#181715; --card:#22211E; --ink:#ECE8E0; --ink2:#ABA59A; --ink3:#7D776D;
+  --line:#33302B; --line2:#45413A; --accent:#AFA9EC;
+  --can-bg:#2C5210; --can-fg:#C0DD97; --can-ring:#97C459;
+  --meh-bg:#5E3D07; --meh-fg:#FAC775; --meh-ring:#EF9F27;
+  --try-bg:#0F3D6B; --try-fg:#B5D4F4; --try-ring:#85B7EB;
+  --no-bg:#5E1C1C;  --no-fg:#F7C1C1;  --no-ring:#F09595;
+  --soft:#292723; --seg:#2C2A26; --input:#1C1B18; --you-bg:#2E2A55; --confirm-bg:#3A1C1C;
+  --full-bg:#1F3312; --full-bg-h:#253D16;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 40px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.hbar{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{font-family:"Cinzel",serif;font-size:22px;font-weight:600;letter-spacing:.5px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo i{font-size:24px;color:var(--accent)}
+.grow{flex:1}
+.seg{display:flex;background:var(--seg);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:8px;display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ink2);font-size:14px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.me{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:3px 12px 3px 4px;font-weight:600;font-size:14px}
+.iconbtn{border:1px solid var(--line2);background:var(--card);width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.iconbtn:hover,.me:hover{border-color:var(--ink3)}
+@media (max-width:640px){
+  .logo{font-size:19px}
+  .seg button span{display:none}
+  .me .nm{display:none}
+  .me{padding:3px}
+}
+
+/* erb */
+.erb{display:inline-flex;align-items:flex-start;justify-content:center;color:#fff;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%);flex:none}
+.erb.xl{width:72px;height:84px;padding-top:13px;font-size:38px}
+.erb.lg{width:52px;height:60px;padding-top:9px;font-size:28px}
+.erb.md{width:30px;height:35px;padding-top:5px;font-size:17px}
+.erb.sm{width:24px;height:28px;padding-top:4px;font-size:14px}
+.erb svg{width:1em;height:1em}
+
+/* legend + toolbar */
+.toolbar{display:flex;align-items:center;gap:8px;margin:18px 0 12px;flex-wrap:wrap}
+.toolbar h2{margin:0 8px 0 0;font-size:18px}
+.nav{display:flex;gap:6px;align-items:center}
+.btn{border:1px solid var(--line2);background:var(--card);border-radius:10px;padding:7px 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--ink3)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary:hover{opacity:.88}
+.btn.danger{color:var(--no-fg);border-color:var(--no-ring)}
+.btn.ghost{border-color:transparent;background:transparent}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-bottom:12px}
+.legend span{display:flex;align-items:center;gap:6px}
+.chip{width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+
+/* status colors */
+.s-can{background:var(--can-bg);color:var(--can-fg)}
+.s-meh{background:var(--meh-bg);color:var(--meh-fg)}
+.s-try{background:var(--try-bg);color:var(--try-fg)}
+.s-no{background:var(--no-bg);color:var(--no-fg)}
+
+/* table view */
+.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto}
+table.grid{border-collapse:separate;border-spacing:0;width:100%;min-width:max-content}
+.grid th,.grid td{padding:5px;text-align:center;border-bottom:1px solid var(--line)}
+.grid thead th{font-size:13px;font-weight:600;color:var(--ink2);padding:8px 4px;position:relative}
+.grid thead th .dn{display:block;font-size:12px;color:var(--ink3);font-weight:600}
+.grid thead th.today{color:var(--accent)}
+.grid thead th.today .dn{color:var(--accent)}
+.grid thead th.wknd{background:var(--soft)}
+.grid thead th.full{color:var(--can-fg)}
+.grid thead th.full::after{content:"";position:absolute;left:4px;right:4px;bottom:-1px;height:3px;border-radius:2px;background:var(--can-ring)}
+.grid .pc{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;padding:6px 12px 6px 10px;border-right:1px solid var(--line);min-width:150px}
+.grid thead .pc{z-index:3}
+.pname{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
+.pname .you{font-size:11px;font-weight:700;color:var(--accent);background:var(--you-bg);border-radius:6px;padding:1px 6px}
+.grid tr.mine td{background:var(--soft)}
+.cell{width:58px;height:46px;border-radius:9px;border:1px dashed transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:16px;line-height:1.1;margin:0 auto;padding:0}
+.cell small{font-size:11px;font-weight:700}
+.cell.empty{color:var(--ink3);background:transparent}
+.cell.editable.empty{border-color:var(--line2)}
+.cell.editable:hover{outline:2px solid var(--ink3);outline-offset:1px}
+.cell:not(.editable){cursor:default}
+.grid tr.match th{padding:8px 4px;border-bottom:2px solid var(--line2);background:var(--soft)}
+.grid tr.match th.pc{font-size:13px;font-weight:700;color:var(--ink)}
+.mpill{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:50px;padding:4px 8px;border-radius:8px;font-size:14px;font-weight:700}
+.mpill i{font-size:14px}
+.m-none{background:#E24B4A;color:#fff}
+.m-low{background:#F7C1C1;color:#791F1F}
+.m-half{background:#EF9F27;color:#412402}
+.m-all{background:#639922;color:#fff}
+.ctime{display:block;font-weight:600;font-size:11px;color:var(--ink2);margin-top:3px}
+
+/* list view */
+.best{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:22px}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.bcard.top{border:2px solid var(--can-ring)}
+.bcard .bh{display:flex;justify-content:space-between;align-items:center}
+.bcard .bd{font-weight:700;font-size:17px}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px}
+.bcard .bs{font-size:13px;color:var(--ink2)}
+.avs{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.ring{position:relative;display:inline-flex;padding:3px;border-radius:10px}
+.ring .dot{position:absolute;right:-3px;bottom:-2px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;border:2px solid var(--card)}
+.days{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.day{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--line);width:100%;border-left:0;border-right:0;border-top:0;background:transparent;text-align:left}
+.day:last-child{border-bottom:0}
+.day:hover{background:var(--soft)}
+.day.full{background:var(--full-bg)}
+.day.full:hover{background:var(--full-bg-h)}
+.bcard.full{background:var(--full-bg)}
+.day.full .ring .dot,.bcard.full .ring .dot{border-color:var(--full-bg)}
+.day.today{box-shadow:inset 3px 0 0 var(--accent)}
+.dbox{width:52px;flex:none;text-align:center;line-height:1.15}
+.dbox b{display:block;font-size:20px}
+.dbox span{font-size:12px;color:var(--ink2);font-weight:600}
+.day.wknd .dbox span{color:var(--accent)}
+.dmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.dmid .sum{font-size:13px;color:var(--ink2)}
+.mystat{flex:none;font-size:13px;font-weight:700;border-radius:9px;padding:6px 10px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.mystat.none{border:1px dashed var(--line2);color:var(--ink2)}
+.empty-state{background:var(--card);border:1px dashed var(--line2);border-radius:var(--radius);padding:28px;text-align:center;color:var(--ink2)}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(30,26,20,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--card);border-radius:16px;width:100%;max-width:520px;max-height:calc(100vh - 32px);overflow-y:auto;padding:20px}
+.modal h3{margin:0 0 4px;font-size:20px}
+.modal .sub{margin:0 0 16px;color:var(--ink2);font-size:14px}
+.mhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.close{border:0;background:transparent;font-size:22px;color:var(--ink2);padding:0;line-height:1}
+@media (max-width:640px){
+  .overlay{align-items:flex-end;padding:0}
+  .modal{border-radius:16px 16px 0 0;max-height:92vh;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+}
+.label{font-size:13px;font-weight:700;color:var(--ink2);margin:16px 0 8px;display:block}
+.txt{width:100%;height:44px;border:1px solid var(--line2);border-radius:10px;padding:0 12px;background:var(--input);color:var(--ink)}
+.txt:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+.err{color:var(--no-fg);font-size:13px;margin-top:6px;min-height:0}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:8px}
+.sw{height:36px;border-radius:10px;border:0;position:relative}
+.sw.sel{outline:3px solid var(--ink);outline-offset:2px}
+.sw:disabled{opacity:.22;cursor:not-allowed}
+.erbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+.eb{border:1px solid var(--line);background:var(--input);border-radius:10px;padding:8px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--ink2)}
+.eb.sel{border:2px solid var(--ink);padding:7px 1px 3px}
+.eb:disabled{opacity:.3;cursor:not-allowed}
+.eb .erb{background:#B3B3B3}
+.preview{display:flex;align-items:center;gap:14px;background:var(--bg);border-radius:12px;padding:12px;margin-top:4px}
+.preview b{font-size:18px}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.mfoot .left{margin-right:auto;display:flex;gap:8px;flex-wrap:wrap}
+.who{display:grid;gap:8px}
+.whob{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--input);border-radius:12px;padding:8px 12px;font-weight:700;text-align:left}
+.whob:hover{border-color:var(--ink3)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{border:2px solid transparent;border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;font-weight:700;text-align:left;font-size:15px;opacity:.75}
+.st i{font-size:22px}
+.st.sel{opacity:1;border-color:currentColor}
+.st:hover{opacity:1}
+.times{display:flex;gap:10px;align-items:center}
+.times input{width:130px}
+.others{margin-top:18px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.orow{display:flex;align-items:center;gap:10px;font-size:14px}
+.orow .nm{font-weight:700;flex:1}
+.confirm{background:var(--confirm-bg);border-radius:10px;padding:10px 12px;margin-top:14px;font-size:14px;color:var(--no-fg);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* menu + toast */
+.menu{position:absolute;right:16px;top:56px;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:30;min-width:230px}
+.menu button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:transparent;padding:9px 10px;border-radius:8px;text-align:left;font-size:14px;font-weight:600}
+.menu button:hover{background:var(--bg)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;z-index:60}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <div class="logo"><i class="ti ti-calendar-event" aria-hidden="true"></i><span>Kdy hrajem?</span></div>
+    <div class="grow"></div>
+    <div class="seg" role="tablist" aria-label="Zobrazení">
+      <button id="vB" role="tab"><i class="ti ti-table" aria-hidden="true"></i><span>Tabulka</span></button>
+      <button id="vC" role="tab"><i class="ti ti-list-details" aria-hidden="true"></i><span>Termíny</span></button>
+    </div>
+    <button class="me" id="meBtn" aria-label="Můj profil"></button>
+    <button class="iconbtn" id="themeBtn" aria-label="Přepnout světlý/tmavý vzhled"></button>
+    <button class="iconbtn" id="menuBtn" aria-label="Nastavení"><i class="ti ti-dots-vertical" aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="wrap" id="app"></div>
+<div id="layer"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, where, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+/* ================= Firebase ================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyCaid3Wmt--6QiY6n5uP35EfLT0ESFx5MM",
+  authDomain: "calender-81f55.firebaseapp.com",
+  projectId: "calender-81f55",
+  storageBucket: "calender-81f55.firebasestorage.app",
+  messagingSenderId: "303830562536",
+  appId: "1:303830562536:web:2353165a29affc57533b5d"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+const HISTORY_DAYS = 14; // kolik dní zpátky se načítá (šetří bezplatné kvóty)
+
+/* ================= Konfigurace ================= */
+const COLORS = ['#7F77DD','#534AB7','#3C3489','#378ADD','#185FA5','#1D9E75','#0F6E56','#639922','#EF9F27','#BA7517','#D85A30','#E24B4A','#A32D2D','#D4537E','#5E5E5E'];
+
+const SVG_DRAGON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21c0-5 1-9 4-11L8 5l3.5 3.5C13 7.6 16 8 18 9.5l3 .5-.5 3-4 .5 1.5 1.5c-3 1.5-5 2-6 6"/><circle cx="14" cy="10.6" r=".6" fill="currentColor"/></svg>';
+const SVG_CORN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.3 0 3.5 3 3.5 8 0 4-1.5 6-3.5 6s-3.5-2-3.5-6c0-5 1.2-8 3.5-8z"/><circle cx="10.6" cy="9" r=".8" fill="currentColor"/><circle cx="13.4" cy="9" r=".8" fill="currentColor"/><path d="M10.5 12c.8 1 2.2 1 3 0"/><path d="M8.5 11c-2.5 2-3.5 6-3.5 10 3-.8 5.5-2 7-4M15.5 11c2.5 2 3.5 6 3.5 10-3-.8-5.5-2-7-4"/></svg>';
+
+const AVATARS = [
+  {id:'sword',  name:'meč',     icon:'sword'},
+  {id:'axe',    name:'sekera',  icon:'axe'},
+  {id:'shield', name:'štít',    icon:'shield'},
+  {id:'skull',  name:'lebka',   icon:'skull'},
+  {id:'ghost',  name:'duch',    icon:'ghost'},
+  {id:'crown',  name:'koruna',  icon:'crown'},
+  {id:'castle', name:'hrad',    icon:'building-castle'},
+  {id:'cat',    name:'kočka',   icon:'cat'},
+  {id:'shroom', name:'houba',   icon:'mushroom'},
+  {id:'moon',   name:'měsíc',   icon:'moon'},
+  {id:'dragon', name:'drak',    svg:SVG_DRAGON},
+  {id:'potion', name:'lektvar', icon:'flask-2'},
+  {id:'pizza',  name:'pizza',   icon:'pizza'},
+  {id:'corn',   name:'kukuřice',svg:SVG_CORN},
+  {id:'finger', name:'fakáč',   icon:'hand-middle-finger'},
+];
+
+const STATUSES = {
+  can: {label:'Můžu',                     short:'Můžu',     icon:'check'},
+  meh: {label:'Jde to, ale nehodí se mi', short:'Nehodí se',icon:'tilde'},
+  try: {label:'Zkusím to zařídit',        short:'Zkusím',   icon:'question-mark'},
+  no:  {label:'Nemůžu',                   short:'Nemůžu',   icon:'x'},
+};
+const DEFAULT_FROM = '20:00';
+const DAYS_SHORT = ['Ne','Po','Út','St','Čt','Pá','So'];
+const DAYS_LONG = ['Neděle','Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota'];
+
+/* ================= Úložiště =================
+   Lokální (jen pro tohle zařízení): kdo jsem, zvolené zobrazení, vzhled.
+   Sdílené (Firebase Firestore): hráči a zápisy. */
+const mem = {};
+const ls = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return mem[k] ?? null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){ mem[k]=v; } },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){ delete mem[k]; } },
+};
+const ME_KEY='kdyhrajem.me', VIEW_KEY='kdyhrajem.view';
+
+const Store = {
+  data: {players:[], entries:{}},
+  got: {players:false, entries:false},
+  get ready(){ return this.got.players && this.got.entries; },
+  error: null,
+  players(){ return this.data.players; },
+  player(id){ return this.data.players.find(p=>p.id===id); },
+  entry(date,pid){ return this.data.entries[date+'|'+pid] || null; },
+  upsertPlayer(p){
+    const i = this.data.players.findIndex(x=>x.id===p.id);
+    if(i>=0) this.data.players[i]=p; else this.data.players.push(p);
+    setDoc(doc(db,'players',p.id), {name:p.name, color:p.color, avatar:p.avatar}).catch(writeErr);
+  },
+  deletePlayer(id){
+    this.data.players = this.data.players.filter(p=>p.id!==id);
+    for(const k of Object.keys(this.data.entries)) if(k.endsWith('|'+id)) delete this.data.entries[k];
+    deleteDoc(doc(db,'players',id)).catch(writeErr);
+    getDocs(query(collection(db,'entries'), where('pid','==',id))).then(snap=>{
+      const b = writeBatch(db); snap.forEach(d=>b.delete(d.ref)); return b.commit();
+    }).catch(writeErr);
+  },
+  setEntry(date,pid,e){
+    const ref = doc(db,'entries',date+'_'+pid);
+    if(e){
+      const full = {date, pid, status:e.status, from:e.from||'', to:e.to||''};
+      this.data.entries[date+'|'+pid] = full;
+      setDoc(ref, full).catch(writeErr);
+    } else {
+      delete this.data.entries[date+'|'+pid];
+      deleteDoc(ref).catch(writeErr);
+    }
+  },
+  start(){
+    onSnapshot(collection(db,'players'), snap=>{
+      this.data.players = snap.docs.map(d=>({id:d.id, ...d.data()}));
+      this.got.players = true; onData();
+    }, readErr);
+    const since = iso(addDays(today(), -HISTORY_DAYS));
+    onSnapshot(query(collection(db,'entries'), where('date','>=',since)), snap=>{
+      const m = {};
+      snap.forEach(d=>{ const e=d.data(); m[e.date+'|'+e.pid]=e; });
+      this.data.entries = m;
+      this.got.entries = true; onData();
+    }, readErr);
+  },
+};
+function writeErr(e){ console.error(e); toast('Uložení se nepovedlo – zkontroluj připojení'); }
+function readErr(e){ console.error(e); Store.error = e; render(); }
+let firstData = true;
+function onData(){
+  if(!Store.ready) return;
+  render();
+  if(firstData){ firstData=false; if(!ui.me) openWho(); }
+}
+
+/* ================= Pomocníci ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+const today = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
+const monday = d => { const x=new Date(d); const wd=(x.getDay()+6)%7; x.setDate(x.getDate()-wd); return x; };
+const dLabel = d => d.getDate()+'. '+(d.getMonth()+1)+'.';
+const uid = () => Math.random().toString(36).slice(2,10);
+const avatar = id => AVATARS.find(a=>a.id===id) || AVATARS[0];
+
+function erb(p, size='md'){
+  const a = avatar(p.avatar);
+  const inner = a.svg ? a.svg : `<i class="ti ti-${a.icon}" aria-hidden="true"></i>`;
+  return `<span class="erb ${size}" style="background:${p.color}" title="${esc(p.name)}">${inner}</span>`;
+}
+function statusChip(s){ return `<span class="chip s-${s}"><i class="ti ti-${STATUSES[s].icon}" aria-hidden="true"></i></span>`; }
+function timeText(e){
+  if(!e || e.status==='no' || !e.from) return '';
+  return e.to ? `${e.from}–${e.to}` : `od ${e.from}`;
+}
+
+/* vyhodnocení dne */
+function evalDay(date){
+  const players = Store.players();
+  const c = {can:0,meh:0,try:0,no:0,none:0};
+  const list = [];
+  for(const p of players){
+    const e = Store.entry(date,p.id);
+    if(e){ c[e.status]++; list.push({p,e}); } else c.none++;
+  }
+  // společný čas z těch, kdo můžou / zkusí / nehodí se
+  const yes = list.filter(x=>x.e.status!=='no' && x.e.from);
+  let common = null;
+  if(yes.length){
+    const start = yes.map(x=>x.e.from).sort().at(-1);
+    const ends = yes.map(x=>x.e.to).filter(Boolean).sort();
+    const end = ends[0] || null;
+    common = (end && end<=start) ? {clash:true} : {start,end};
+  }
+  const total = players.length;
+  const full = total>0 && c.can===total;
+  const possible = total>0 && c.no===0 && c.none===0;
+  const score = c.can*100 + c.try*10 + c.meh*5 - c.no*50;
+  return {c,list,common,total,full,possible,score};
+}
+/* barva shody: nikdo = červená, méně než půlka = světle červená, půlka a víc = oranžová, všichni = zelená */
+function matchLevel(ev){
+  if(ev.total && ev.c.can===ev.total) return 'all';
+  if(ev.c.can===0) return 'none';
+  if(ev.c.can*2 >= ev.total) return 'half';
+  return 'low';
+}
+function commonText(cm){
+  if(!cm) return '';
+  if(cm.clash) return 'časy se nepřekrývají';
+  return cm.end ? `${cm.start}–${cm.end}` : `od ${cm.start}`;
+}
+
+/* ================= Stav UI ================= */
+const ui = {
+  view: ls.get(VIEW_KEY) || 'B',
+  me: ls.get(ME_KEY),
+  start: monday(today()),
+  listStart: today(),
+};
+
+/* ================= Render ================= */
+function render(){
+  if(!Store.ready || Store.error) $('#meBtn').innerHTML = `<i class="ti ti-user" aria-hidden="true" style="font-size:18px;padding:0 4px"></i>`;
+  if(Store.error){
+    const code = Store.error.code || '';
+    const hint = /admin-restricted|operation-not-allowed/.test(code) ? 'Ve Firebase není zapnuté anonymní přihlášení (Security → Authentication → Sign-in method → Anonymous).'
+      : /permission-denied/.test(code) ? 'Databáze odmítla přístup – zkontroluj pravidla Firestore (Rules).'
+      : /unavailable|network/.test(code) ? 'Nejsi připojený k internetu?' : '';
+    $('#app').innerHTML = `<div class="empty-state" style="margin-top:24px"><p style="margin:0 0 8px;color:var(--no-fg);font-weight:700">Nepodařilo se připojit k databázi.</p><p style="margin:0 0 4px;font-size:14px">${esc(hint)}</p><p style="margin:0 0 12px;font-size:12px;color:var(--ink3)">${esc(code||Store.error.message||String(Store.error))}</p><button class="btn" onclick="location.reload()">Zkusit znovu</button></div>`;
+    return;
+  }
+  if(!Store.ready){
+    $('#app').innerHTML = `<div class="empty-state" style="margin-top:24px">Načítám…</div>`;
+    return;
+  }
+  if(ui.me && !Store.player(ui.me)){ ui.me=null; ls.del(ME_KEY); }
+  $('#vB').classList.toggle('on', ui.view==='B');
+  $('#vC').classList.toggle('on', ui.view==='C');
+  const me = Store.player(ui.me);
+  $('#meBtn').innerHTML = me ? `${erb(me,'sm')}<span class="nm">${esc(me.name)}</span>` : `<i class="ti ti-user-plus" aria-hidden="true" style="font-size:18px;padding:0 4px"></i><span class="nm">Kdo jsi?</span>`;
+  const legend = `<div class="legend">${Object.entries(STATUSES).map(([k,s])=>`<span>${statusChip(k)}${s.label}</span>`).join('')}</div>`;
+  $('#app').innerHTML = (ui.view==='B' ? renderTable() : renderList()).replace('%LEGEND%', legend);
+}
+
+function sortedPlayers(){
+  const ps = [...Store.players()];
+  return ps.sort((a,b)=> (b.id===ui.me) - (a.id===ui.me) || a.name.localeCompare(b.name,'cs'));
+}
+
+function renderTable(){
+  const days = Array.from({length:14},(_,i)=>addDays(ui.start,i));
+  const t = iso(today());
+  const players = sortedPlayers();
+  const range = `${dLabel(days[0])} – ${dLabel(days[13])}`;
+  let h = `<div class="toolbar"><h2>${range}</h2><div class="grow"></div><div class="nav">
+    <button class="btn" data-act="prev" aria-label="Předchozí týden"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+    <button class="btn" data-act="today">Dnes</button>
+    <button class="btn" data-act="next" aria-label="Další týden"><i class="ti ti-chevron-right" aria-hidden="true"></i></button></div></div>%LEGEND%`;
+  if(!players.length) return h + emptyState();
+  const evals = days.map(d=>evalDay(iso(d)));
+  h += `<div class="tablewrap"><table class="grid"><thead><tr><th class="pc">Hráč</th>`;
+  days.forEach((d,i)=>{
+    const cls = [iso(d)===t?'today':'', (d.getDay()%6===0)?'wknd':'', evals[i].full?'full':''].join(' ');
+    h += `<th class="${cls}"><span class="dn">${DAYS_SHORT[d.getDay()]}</span>${dLabel(d)}</th>`;
+  });
+  h += `</tr><tr class="match"><th class="pc">Shoda</th>`;
+  evals.forEach(ev=>{
+    const ct = commonText(ev.common);
+    const lvl = matchLevel(ev);
+    h += `<th><span class="mpill m-${lvl}">${lvl==='all'?'<i class="ti ti-star" aria-hidden="true"></i>':''}${ev.c.can}/${ev.total}</span>${ev.c.can&&ct?`<span class="ctime">${ct}</span>`:''}</th>`;
+  });
+  h += `</tr></thead><tbody>`;
+  for(const p of players){
+    const mine = p.id===ui.me;
+    h += `<tr class="${mine?'mine':''}"><td class="pc"><div class="pname">${erb(p,'md')}${esc(p.name)}${mine?'<span class="you">ty</span>':''}</div></td>`;
+    for(const d of days){
+      const ds = iso(d), e = Store.entry(ds,p.id);
+      const tip = e ? `${p.name}: ${STATUSES[e.status].label}${timeText(e)?' ('+timeText(e)+')':''}` : `${p.name}: nevyplněno`;
+      const inner = e ? `<i class="ti ti-${STATUSES[e.status].icon}" aria-hidden="true"></i>${e.status!=='no'&&e.from?`<small>${e.from}</small>`:''}` : (mine?'<i class="ti ti-plus" aria-hidden="true" style="font-size:14px"></i>':'');
+      h += `<td><button class="cell ${e?'s-'+e.status:'empty'} ${mine?'editable':''}" ${mine?`data-edit="${ds}"`:'tabindex="-1"'} title="${esc(tip)}" aria-label="${esc(tip)}">${inner}</button></td>`;
+    }
+    h += `</tr>`;
+  }
+  h += `</tbody></table></div>`;
+  if(!ui.me) h += `<p style="color:var(--ink2);font-size:14px">Chceš zapisovat? Klikni nahoře na „Kdo jsi?“.</p>`;
+  return h;
+}
+
+function renderList(){
+  const players = Store.players();
+  let h = '';
+  // nejlepší termíny (následujících 28 dní)
+  if(players.length){
+    const cand = Array.from({length:28},(_,i)=>{ const d=addDays(today(),i); return {d, ev:evalDay(iso(d))}; })
+      .filter(x=>x.ev.c.can>0)
+      .sort((a,b)=> b.ev.score-a.ev.score || a.d-b.d).slice(0,3);
+    h += `<div class="toolbar"><h2>Nejlepší termíny</h2><span style="color:var(--ink2);font-size:14px">příští 4 týdny</span></div>`;
+    if(cand.length){
+      h += `<div class="best">` + cand.map((x,i)=>{
+        const ev=x.ev, ct=commonText(ev.common);
+        const parts = [`${ev.c.can}/${ev.total} může`]; if(ev.c.try) parts.push(`${ev.c.try} zkusí`); if(ev.c.meh) parts.push(`${ev.c.meh} nehodí se`); if(ev.c.no) parts.push(`${ev.c.no} nemůže`); if(ev.c.none) parts.push(`${ev.c.none} nevyplnil`);
+        const badge = ev.full ? `<span class="badge s-can">Všichni můžou</span>` : ev.possible ? `<span class="badge s-try">Možná</span>` : '';
+        return `<button class="bcard ${i===0?'top':''} ${ev.full?'full':''}" data-edit="${iso(x.d)}">
+          <div class="bh"><span class="bd">${DAYS_LONG[x.d.getDay()]} ${dLabel(x.d)}</span>${badge}</div>
+          <div class="bs">${parts.join(' · ')}${ct?` · <b>${ct}</b>`:''}</div>
+          <div class="avs">${ringAvatars(ev.list)}</div></button>`;
+      }).join('') + `</div>`;
+    } else {
+      h += `<div class="empty-state" style="margin-bottom:22px">Zatím nikdo nezadal, že může. Buď první!</div>`;
+    }
+  }
+  const days = Array.from({length:14},(_,i)=>addDays(ui.listStart,i));
+  h += `<div class="toolbar"><h2>Dny</h2><div class="grow"></div><div class="nav">
+    <button class="btn" data-act="lprev" aria-label="Předchozí týden"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+    <button class="btn" data-act="ltoday">Dnes</button>
+    <button class="btn" data-act="lnext" aria-label="Další týden"><i class="ti ti-chevron-right" aria-hidden="true"></i></button></div></div>%LEGEND%`;
+  if(!players.length) return h + emptyState();
+  const t = iso(today());
+  h += `<div class="days">` + days.map(d=>{
+    const ds=iso(d), ev=evalDay(ds), me=ui.me?Store.entry(ds,ui.me):null;
+    const ct = commonText(ev.common);
+    const sum = ev.list.length ? `${ev.c.can}/${ev.total} může${ct&&ev.c.can?' · '+ct:''}` : 'nikdo zatím';
+    const my = !ui.me ? '' : me ? `<span class="mystat s-${me.status}"><i class="ti ti-${STATUSES[me.status].icon}" aria-hidden="true"></i>${STATUSES[me.status].short}${timeText(me)&&me.status!=='no'?' '+me.from:''}</span>` : `<span class="mystat none"><i class="ti ti-plus" aria-hidden="true"></i>Zadat</span>`;
+    return `<button class="day ${ds===t?'today':''} ${d.getDay()%6===0?'wknd':''} ${ev.full?'full':''}" ${ui.me?`data-edit="${ds}"`:'data-act="who"'}>
+      <div class="dbox"><span>${DAYS_SHORT[d.getDay()]}</span><b>${d.getDate()}.</b><span>${d.getMonth()+1}.</span></div>
+      <div class="dmid"><div class="avs">${ringAvatars(ev.list)}</div><div class="sum">${sum}${ev.full?' · <b style="color:var(--can-fg)">všichni můžou</b>':''}</div></div>${my}</button>`;
+  }).join('') + `</div>`;
+  return h;
+}
+
+function ringAvatars(list){
+  const order = {can:0,try:1,meh:2,no:3};
+  return [...list].sort((a,b)=>order[a.e.status]-order[b.e.status]).map(({p,e})=>
+    `<span class="ring" style="background:var(--${e.status}-bg)" title="${esc(p.name)}: ${STATUSES[e.status].label}${timeText(e)?' ('+timeText(e)+')':''}">${erb(p,'sm')}<span class="dot s-${e.status}"><i class="ti ti-${STATUSES[e.status].icon}" aria-hidden="true"></i></span></span>`
+  ).join('');
+}
+
+function emptyState(){
+  return `<div class="empty-state"><p style="margin:0 0 12px">Zatím tu nikdo není. Vytvoř si profil a zapiš, kdy můžeš.</p>
+    <button class="btn primary" data-act="new"><i class="ti ti-user-plus" aria-hidden="true"></i>Vytvořit profil</button></div>`;
+}
+
+/* ================= Modály ================= */
+function openModal(html, onMount){
+  $('#layer').innerHTML = `<div class="overlay" data-act="closebg"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  onMount && onMount($('#layer .modal'));
+}
+function closeModal(){ $('#layer').innerHTML=''; }
+function toast(msg){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2200);
+}
+
+/* Kdo jsi? */
+function openWho(){
+  const ps = Store.players();
+  if(!ps.length) return openProfile(null);
+  openModal(`<div class="mhead"><div><h3>Kdo jsi?</h3><p class="sub">Vyber svůj profil, nebo si vytvoř nový.</p></div><button class="close" data-act="close" aria-label="Zavřít"><i class="ti ti-x"></i></button></div>
+    <div class="who">${sortedPlayers().map(p=>`<button class="whob" data-pick="${p.id}">${erb(p,'md')}${esc(p.name)}</button>`).join('')}</div>
+    <div class="mfoot"><button class="btn primary" data-act="new"><i class="ti ti-user-plus" aria-hidden="true"></i>Jsem tu nový</button></div>`);
+}
+
+/* Profil – nový / úprava */
+function openProfile(id){
+  const existing = id ? Store.player(id) : null;
+  const others = Store.players().filter(p=>p.id!==id);
+  const takenC = new Map(others.map(p=>[p.color,p.name]));
+  const takenA = new Map(others.map(p=>[p.avatar,p.name]));
+  const st = {
+    name: existing?.name || '',
+    color: existing?.color || COLORS.find(c=>!takenC.has(c)) || COLORS[0],
+    avatar: existing?.avatar || AVATARS.find(a=>!takenA.has(a.id))?.id || AVATARS[0].id,
+  };
+  openModal(`<div class="mhead"><div><h3>${existing?'Upravit profil':'Nový hráč'}</h3><p class="sub">Barva a erb jsou jen tvoje – co už má někdo jiný, je zašedlé.</p></div><button class="close" data-act="close" aria-label="Zavřít"><i class="ti ti-x"></i></button></div>
+    <div class="preview" id="pv"></div>
+    <label class="label" for="pname">Jméno</label>
+    <input class="txt" id="pname" maxlength="20" placeholder="Vítek" value="${esc(st.name)}">
+    <div class="err" id="perr"></div>
+    <span class="label">Barva</span>
+    <div class="swatches">${COLORS.map(c=>`<button class="sw" data-color="${c}" style="background:${c}" ${takenC.has(c)?`disabled title="Má ${esc(takenC.get(c))}"`:''} aria-label="Barva ${c}"></button>`).join('')}</div>
+    <span class="label">Erb</span>
+    <div class="erbs">${AVATARS.map(a=>`<button class="eb" data-av="${a.id}" ${takenA.has(a.id)?`disabled title="Má ${esc(takenA.get(a.id))}"`:''}>${erb({avatar:a.id,color:'#B3B3B3',name:a.name},'md')}${a.name}</button>`).join('')}</div>
+    <div id="pconfirm"></div>
+    <div class="mfoot">
+      ${existing?`<div class="left"><button class="btn ghost" data-act="switch"><i class="ti ti-switch-horizontal" aria-hidden="true"></i>Nejsem to já</button><button class="btn danger" data-act="askdel"><i class="ti ti-trash" aria-hidden="true"></i>Smazat</button></div>`:''}
+      <button class="btn" data-act="close">Zrušit</button>
+      <button class="btn primary" data-act="saveprof">Uložit</button>
+    </div>`, m=>{
+    const sync = ()=>{
+      m.querySelectorAll('.sw').forEach(b=>b.classList.toggle('sel', b.dataset.color===st.color));
+      m.querySelectorAll('.eb').forEach(b=>{
+        b.classList.toggle('sel', b.dataset.av===st.avatar);
+        b.querySelector('.erb').style.background = b.dataset.av===st.avatar ? st.color : '#B3B3B3';
+      });
+      m.querySelector('#pv').innerHTML = `${erb({...st,name:st.name||'?'},'xl')}<b>${esc(st.name||'Tvoje jméno')}</b>`;
+    };
+    m.querySelector('#pname').addEventListener('input',e=>{ st.name=e.target.value; m.querySelector('#perr').textContent=''; sync(); });
+    m.addEventListener('click',e=>{
+      const c=e.target.closest('[data-color]'); if(c&&!c.disabled){ st.color=c.dataset.color; sync(); }
+      const a=e.target.closest('[data-av]'); if(a&&!a.disabled){ st.avatar=a.dataset.av; sync(); }
+      const act=e.target.closest('[data-act]')?.dataset.act;
+      if(act==='saveprof'){
+        const name=st.name.trim();
+        const err=m.querySelector('#perr');
+        if(!name){ err.textContent='Zadej jméno.'; m.querySelector('#pname').focus(); return; }
+        if(others.some(p=>p.name.toLowerCase()===name.toLowerCase())){ err.textContent='Tohle jméno už někdo má. Zkus jiné.'; return; }
+        const p = {id: existing?.id || uid(), name, color:st.color, avatar:st.avatar};
+        Store.upsertPlayer(p);
+        ui.me=p.id; ls.set(ME_KEY,p.id);
+        closeModal(); render(); toast(existing?'Profil uložen':'Vítej, '+name);
+      }
+      if(act==='askdel'){
+        m.querySelector('#pconfirm').innerHTML = `<div class="confirm">Smazat profil i všechny tvoje zápisy?<div class="grow"></div><button class="btn" data-act="nodel">Ne</button><button class="btn danger" data-act="dodel">Smazat</button></div>`;
+      }
+      if(act==='nodel') m.querySelector('#pconfirm').innerHTML='';
+      if(act==='dodel'){ Store.deletePlayer(existing.id); ui.me=null; ls.del(ME_KEY); closeModal(); render(); toast('Profil smazán'); }
+      if(act==='switch'){ ui.me=null; ls.del(ME_KEY); render(); openWho(); }
+    });
+    sync();
+    if(!existing) setTimeout(()=>m.querySelector('#pname').focus(),50);
+  });
+}
+
+/* Zápis dne */
+function openDay(ds){
+  if(!ui.me) return openWho();
+  const d = parse(ds), cur = Store.entry(ds, ui.me);
+  const st = { status: cur?.status || null, from: cur?.from || DEFAULT_FROM, to: cur?.to || '' };
+  const others = sortedPlayers().filter(p=>p.id!==ui.me);
+  openModal(`<div class="mhead"><div><h3>${DAYS_LONG[d.getDay()]} ${dLabel(d)}</h3><p class="sub">Jak jsi na tom?</p></div><button class="close" data-act="close" aria-label="Zavřít"><i class="ti ti-x"></i></button></div>
+    <div class="stats">${Object.entries(STATUSES).map(([k,s])=>`<button class="st s-${k}" data-st="${k}"><i class="ti ti-${s.icon}" aria-hidden="true"></i>${s.label}</button>`).join('')}</div>
+    <div class="err" id="derr"></div>
+    <div id="timebox">
+      <span class="label">Čas</span>
+      <div class="times"><input class="txt" type="time" id="tf" value="${st.from}" aria-label="Od"><span>–</span><input class="txt" type="time" id="tt" value="${st.to}" aria-label="Do (nepovinné)"></div>
+      <div style="font-size:12px;color:var(--ink3);margin-top:6px">„Do“ je nepovinné.</div>
+    </div>
+    ${others.length?`<div class="others"><span class="label" style="margin:0 0 4px">Ostatní tento den</span>${others.map(p=>{const e=Store.entry(ds,p.id);return `<div class="orow">${erb(p,'sm')}<span class="nm">${esc(p.name)}</span>${e?`${statusChip(e.status)}<span style="color:var(--ink2);min-width:84px">${STATUSES[e.status].short}${timeText(e)?' · '+timeText(e):''}</span>`:'<span style="color:var(--ink3)">nevyplněno</span>'}</div>`;}).join('')}</div>`:''}
+    <div class="mfoot">
+      ${cur?`<div class="left"><button class="btn danger" data-act="delentry"><i class="ti ti-trash" aria-hidden="true"></i>Smazat zápis</button></div>`:''}
+      <button class="btn" data-act="close">Zrušit</button>
+      <button class="btn primary" data-act="saveday">Uložit</button>
+    </div>`, m=>{
+    const sync=()=>{
+      m.querySelectorAll('.st').forEach(b=>b.classList.toggle('sel', b.dataset.st===st.status));
+      m.querySelector('#timebox').style.display = st.status==='no' ? 'none' : '';
+    };
+    m.querySelector('#tf').addEventListener('input',e=>{st.from=e.target.value; m.querySelector('#derr').textContent='';});
+    m.querySelector('#tt').addEventListener('input',e=>{st.to=e.target.value; m.querySelector('#derr').textContent='';});
+    m.addEventListener('click',e=>{
+      const s=e.target.closest('[data-st]'); if(s){ st.status=s.dataset.st; m.querySelector('#derr').textContent=''; sync(); }
+      const act=e.target.closest('[data-act]')?.dataset.act;
+      if(act==='saveday'){
+        const err=m.querySelector('#derr');
+        if(!st.status){ err.textContent='Vyber, jak jsi na tom.'; return; }
+        if(st.status!=='no'){
+          if(!st.from){ err.textContent='Zadej, od kdy můžeš.'; return; }
+          if(st.to && st.to<=st.from){ err.textContent='Čas „do“ musí být později než „od“.'; return; }
+        }
+        Store.setEntry(ds, ui.me, st.status==='no' ? {status:'no'} : {status:st.status, from:st.from, to:st.to||''});
+        closeModal(); render();
+      }
+      if(act==='delentry'){ Store.setEntry(ds, ui.me, null); closeModal(); render(); }
+    });
+    sync();
+  });
+}
+
+/* Menu */
+function toggleMenu(){
+  const ex=$('.menu'); if(ex){ ex.remove(); return; }
+  const m=document.createElement('div'); m.className='menu';
+  m.innerHTML=`<button data-act="copylink"><i class="ti ti-copy" aria-hidden="true"></i>Zkopírovat odkaz pro kamarády</button>
+    <button data-act="reload"><i class="ti ti-refresh" aria-hidden="true"></i>Načíst znovu</button>`;
+  document.body.appendChild(m);
+}
+/* ================= Události ================= */
+document.addEventListener('click',e=>{
+  const menu=$('.menu');
+  if(menu && !e.target.closest('.menu') && !e.target.closest('#menuBtn')) menu.remove();
+  const ed=e.target.closest('[data-edit]'); if(ed && !e.target.closest('.modal')) return openDay(ed.dataset.edit);
+  const pick=e.target.closest('[data-pick]'); if(pick){ ui.me=pick.dataset.pick; ls.set(ME_KEY,ui.me); closeModal(); render(); return; }
+  const el=e.target.closest('[data-act]'); if(!el) return;
+  const act=el.dataset.act;
+  if(act==='closebg' && e.target!==el) return;
+  switch(act){
+    case 'close': case 'closebg': closeModal(); break;
+    case 'prev': ui.start=addDays(ui.start,-7); render(); break;
+    case 'next': ui.start=addDays(ui.start,7); render(); break;
+    case 'today': ui.start=monday(today()); render(); break;
+    case 'lprev': ui.listStart=addDays(ui.listStart,-7); render(); break;
+    case 'lnext': ui.listStart=addDays(ui.listStart,7); render(); break;
+    case 'ltoday': ui.listStart=today(); render(); break;
+    case 'new': openProfile(null); break;
+    case 'who': openWho(); break;
+    case 'copylink': {
+      const url = location.href.split('#')[0];
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(()=>toast('Odkaz zkopírován')).catch(()=>toast(url));
+      $('.menu')?.remove(); break; }
+    case 'reload': location.reload(); break;
+  }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); $('.menu')?.remove(); } });
+$('#vB').onclick=()=>{ ui.view='B'; ls.set(VIEW_KEY,'B'); render(); };
+$('#vC').onclick=()=>{ ui.view='C'; ls.set(VIEW_KEY,'C'); render(); };
+$('#meBtn').onclick=()=>{ ui.me ? openProfile(ui.me) : openWho(); };
+$('#menuBtn').onclick=toggleMenu;
+function syncThemeBtn(){
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  $('#themeBtn').innerHTML=`<i class="ti ti-${dark?'sun':'moon'}" aria-hidden="true"></i>`;
+  $('#themeBtn').title=dark?'Světlý vzhled':'Tmavý vzhled';
+}
+$('#themeBtn').onclick=()=>{
+  const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next); ls.set('kdyhrajem.theme',next); syncThemeBtn();
+};
+syncThemeBtn();
+
+/* ================= Start ================= */
+render();
+onAuthStateChanged(auth, user=>{ if(user && !Store.ready && !Store.started){ Store.started=true; Store.start(); } });
+signInAnonymously(auth).catch(e=>{ console.error(e); Store.error=e; render(); });
+</script>
+</body>
+</html>
