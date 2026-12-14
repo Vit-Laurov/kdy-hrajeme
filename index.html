@@ -125,6 +125,7 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;table-layout:fix
 .cell.editable.empty{border-color:var(--line2)}
 .cell.editable:hover{outline:2px solid var(--ink3);outline-offset:1px}
 .cell:not(.editable){cursor:pointer}
+.cell:disabled{cursor:default}
 .grid tr.match th{padding:8px 4px;border-bottom:2px solid var(--line2);background:var(--soft)}
 .grid tr.match th.pc{font-size:13px;font-weight:700;color:var(--ink)}
 .mpill{display:inline-flex;align-items:center;justify-content:center;gap:3px;width:100%;max-width:64px;padding:4px 8px;border-radius:8px;font-size:14px;font-weight:700}
@@ -176,6 +177,8 @@ html[data-theme="dark"] .wait.ok{color:var(--can-ring)}
 .day{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--line);width:100%;border-left:0;border-right:0;border-top:0;background:transparent;text-align:left}
 .day:last-child{border-bottom:0}
 .day:hover{background:var(--soft)}
+.day.past{opacity:.5;cursor:default}
+.day.past:hover{background:transparent}
 .day.full{background:var(--full-bg)}
 .day.full:hover{background:var(--full-bg-h)}
 .bcard.full{background:var(--full-bg)}
@@ -527,7 +530,7 @@ function renderTable(){
         const tip = e ? `${p.name}: ${STATUSES[e.status].label}${timeText(e)?' ('+timeText(e)+')':''}` : `${p.name}: nevyplněno`;
         const past = ds < t;
         const inner = e ? `<i class="ti ti-${STATUSES[e.status].icon}" aria-hidden="true"></i>${e.status!=='no'&&e.from?`<small>${e.from}</small>`:''}` : (mine&&!past?'<i class="ti ti-plus" aria-hidden="true" style="font-size:14px"></i>':'');
-        h += `<td class="${d.getMonth()!==m0.getMonth()?'out':''} ${past?'past':''}"><button class="cell ${e?'s-'+e.status:'empty'} ${mine&&!past?'editable':''}" ${mine&&!past?`data-edit="${ds}"`:`data-info="${ds}"`} title="${esc(tip)}" aria-label="${esc(tip)}">${inner}</button></td>`;
+        h += `<td class="${d.getMonth()!==m0.getMonth()?'out':''} ${past?'past':''}"><button class="cell ${e?'s-'+e.status:'empty'} ${mine&&!past?'editable':''}" ${past?'disabled':mine?`data-edit="${ds}"`:`data-info="${ds}"`} title="${esc(tip)}" aria-label="${esc(tip)}">${inner}</button></td>`;
       }
       h += `</tr>`;
     }
@@ -577,8 +580,9 @@ function renderList(){
     const ds=iso(d), ev=evalDay(ds), me=ui.me?Store.entry(ds,ui.me):null;
     const ct = commonText(ev.common);
     const sum = ev.list.length ? `${ev.c.can}/${ev.total} může${ct&&ev.c.can?' · '+ct:''}` : 'nikdo zatím';
-    const my = !ui.me ? '' : me ? `<span class="mystat s-${me.status}"><i class="ti ti-${STATUSES[me.status].icon}" aria-hidden="true"></i>${STATUSES[me.status].short}${timeText(me)&&me.status!=='no'?' '+me.from:''}</span>` : `<span class="mystat none"><i class="ti ti-plus" aria-hidden="true"></i>Zadat</span>`;
-    return `<button class="day ${ds===t?'today':''} ${d.getDay()%6===0?'wknd':''} ${ev.full?'full':''}" ${ui.me?`data-edit="${ds}"`:'data-act="who"'}>
+    const my = !ui.me ? '' : me ? `<span class="mystat s-${me.status}"><i class="ti ti-${STATUSES[me.status].icon}" aria-hidden="true"></i>${STATUSES[me.status].short}${timeText(me)&&me.status!=='no'?' '+me.from:''}</span>` : ds < t ? '' : `<span class="mystat none"><i class="ti ti-plus" aria-hidden="true"></i>Zadat</span>`;
+    const past = ds < t;
+    return `<button class="day ${ds===t?'today':''} ${d.getDay()%6===0?'wknd':''} ${ev.full?'full':''} ${past?'past':''}" ${past?'disabled':ui.me?`data-edit="${ds}"`:'data-act="who"'}>
       <div class="dbox"><span>${DAYS_SHORT[d.getDay()]}</span><b>${d.getDate()}.</b><span>${d.getMonth()+1}.</span></div>
       <div class="dmid"><div class="avs">${ringAvatars(ev.list)}</div><div class="sum">${sum}${ev.full?' · <b style="color:var(--can-fg)">všichni můžou</b>':''}</div></div>${my}</button>`;
   }).join('') + `</div>`;
@@ -682,6 +686,7 @@ function openProfile(id){
 
 /* Zápis dne */
 function openDay(ds){
+  if(ds < iso(today())) return;
   if(!ui.me) return openWho();
   const d = parse(ds), cur = Store.entry(ds, ui.me);
   const st = { status: cur?.status || null, from: cur?.from || DEFAULT_FROM, to: cur?.to || '' };
