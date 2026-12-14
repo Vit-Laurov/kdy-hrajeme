@@ -140,6 +140,12 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;table-layout:fix
 .cw .cell,.cw .mpill{flex:1 1 auto;min-width:0}
 .gi{width:20px;height:20px;border-radius:5px;object-fit:cover;display:block;flex:none}
 .gms,.tg{display:flex;flex-direction:column;gap:2px;flex:none}
+.gms{height:46px;justify-content:center;align-items:center}
+.gms.n3 .gi{width:14px;height:14px;border-radius:4px}
+.gms.n4 .gi{width:10px;height:10px;border-radius:3px}
+.tg{flex-direction:row;align-items:center}
+.tg .gi{width:18px;height:18px}
+.tg.n3 .gi,.tg.n4 .gi{width:15px;height:15px;border-radius:4px}
 .tgi{display:inline-flex;gap:3px;vertical-align:middle;margin-left:2px}
 .tgi .gi{width:18px;height:18px}
 .gpick{display:flex;flex-wrap:wrap;gap:8px}
@@ -550,7 +556,7 @@ function renderTable(){
       const ct = ev.c.can && ev.common ? commonText(ev.common) : '';
       const cts = ev.c.can && ev.common && !ev.common.clash ? ev.common.start : '';
       const dd = days[evals.indexOf(ev)];
-      h += `<th class="${dd.getMonth()!==m0.getMonth()?'out':''} ${iso(dd)<t?'past':''}"><div class="cw"><span class="mpill m-${lvl}" title="Může ${ev.c.can} z ${ev.total}${ct?' · '+ct:''}">${lvl==='all'?'<i class="ti ti-star" aria-hidden="true"></i>':''}${ev.c.can}/${ev.total}</span>${ev.topGames.length?`<span class="tg">${gIcons(ev.topGames)}</span>`:''}</div>${ct?`<span class="ctime"><span class="ct-l">${ct}</span><span class="ct-s">${cts}</span></span>`:''}</th>`;
+      h += `<th class="${dd.getMonth()!==m0.getMonth()?'out':''} ${iso(dd)<t?'past':''}"><div class="cw"><span class="mpill m-${lvl}" title="Může ${ev.c.can} z ${ev.total}${ct?' · '+ct:''}">${lvl==='all'?'<i class="ti ti-star" aria-hidden="true"></i>':''}${ev.c.can}/${ev.total}</span>${ev.topGames.length?`<span class="tg n${Math.min(ev.topGames.length,4)}">${gIcons(ev.topGames)}</span>`:''}</div>${ct?`<span class="ctime"><span class="ct-l">${ct}</span><span class="ct-s">${cts}</span></span>`:''}</th>`;
     });
     h += `</tr></thead><tbody>`;
     for(const p of players){
@@ -562,7 +568,7 @@ function renderTable(){
         const past = ds < t;
         const inner = e ? `<i class="ti ti-${STATUSES[e.status].icon}" aria-hidden="true"></i>${e.status!=='no'&&e.from?`<small>${e.from}</small>`:''}` : (mine&&!past?'<i class="ti ti-plus" aria-hidden="true" style="font-size:14px"></i>':'');
         const hasG = e && e.status!=='no' && e.games && e.games.length;
-        h += `<td class="${d.getMonth()!==m0.getMonth()?'out':''} ${past?'past':''}"><div class="cw"><button class="cell ${hasG?'hg':''} ${e?'s-'+e.status:'empty'} ${mine&&!past?'editable':''}" ${past?'disabled':mine?`data-edit="${ds}"`:`data-info="${ds}"`} title="${esc(tip)}" aria-label="${esc(tip)}">${inner}</button>${hasG?`<span class="gms">${gIcons(e.games)}</span>`:''}</div></td>`;
+        h += `<td class="${d.getMonth()!==m0.getMonth()?'out':''} ${past?'past':''}"><div class="cw"><button class="cell ${hasG?'hg':''} ${e?'s-'+e.status:'empty'} ${mine&&!past?'editable':''}" ${past?'disabled':mine?`data-edit="${ds}"`:`data-info="${ds}"`} title="${esc(tip)}" aria-label="${esc(tip)}">${inner}</button>${hasG?`<span class="gms n${Math.min(e.games.filter(gameById).length,4)}">${gIcons(e.games)}</span>`:''}</div></td>`;
       }
       h += `</tr>`;
     }
