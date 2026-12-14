@@ -136,6 +136,18 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;table-layout:fix
 .m-all{background:#639922;color:#fff}
 .ctime{display:block;font-weight:600;font-size:11px;color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ct-s,.dm-s{display:none}
+.cw{display:flex;align-items:center;justify-content:center;gap:4px}
+.cw .cell,.cw .mpill{flex:1 1 auto;min-width:0}
+.gi{width:20px;height:20px;border-radius:5px;object-fit:cover;display:block;flex:none}
+.gms,.tg{display:flex;flex-direction:column;gap:2px;flex:none}
+.tgi{display:inline-flex;gap:3px;vertical-align:middle;margin-left:2px}
+.tgi .gi{width:18px;height:18px}
+.gpick{display:flex;flex-wrap:wrap;gap:8px}
+.gp{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--input);border-radius:10px;padding:6px 12px 6px 6px;font-weight:700;font-size:14px;opacity:.7}
+.gp .gi{width:28px;height:28px}
+.gp.sel{border-color:var(--ink);opacity:1}
+.gp:hover{opacity:1}
+.cell.hg{position:relative}
 @media (max-width:640px){
   .grid .pc{width:40px;padding:4px 3px;text-align:center}
   .pname{justify-content:center}
@@ -149,6 +161,12 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;table-layout:fix
   .ct-l,.dm-l{display:none} .ct-s,.dm-s{display:inline}
   .ctime{font-size:10px}
   .me-ico{display:inline!important}
+  .gms{display:none}
+  .cell.hg::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:currentColor}
+  tr.match .cw{flex-direction:column;gap:3px}
+  .tg{flex-direction:row}
+  .tg .gi{width:16px;height:16px}
+  .tg .gi:not(:first-child){display:none}
 }
 .me-ico{display:none;font-size:14px;color:var(--ink2)}
 
@@ -312,6 +330,14 @@ const STATUSES = {
   no:  {label:'Nemůžu',                   short:'Nemůžu',   icon:'x'},
 };
 const DEFAULT_FROM = '20:00';
+/* Hry – volitelné u zápisu. Nová hra: přidej řádek (id, název, obrázek 64×64). */
+const GAMES = [
+  {id:'wow', name:'World of Warcraft', img:'data:image/jpeg;base64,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'},
+  {id:'dnd', name:'Dungeons & Dragons', img:'data:image/jpeg;base64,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'},
+  {id:'sot', name:'Sea of Thieves', img:'data:image/jpeg;base64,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'},
+];
+const gameById = id => GAMES.find(g=>g.id===id);
+const gIcons = ids => (ids||[]).map(gameById).filter(Boolean).map(g=>`<img class="gi" src="${g.img}" alt="${esc(g.name)}" title="${esc(g.name)}">`).join('');
 const DAYS_SHORT = ['Ne','Po','Út','St','Čt','Pá','So'];
 const MONTHS = ['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
 const DAYS_LONG = ['Neděle','Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota'];
@@ -352,6 +378,7 @@ const Store = {
     const ref = doc(db,'entries',date+'_'+pid);
     if(e){
       const full = {date, pid, status:e.status, from:e.from||'', to:e.to||''};
+      if(e.status!=='no' && e.games && e.games.length) full.games = e.games;
       this.data.entries[date+'|'+pid] = full;
       setDoc(ref, full).catch(writeErr);
     } else {
@@ -444,7 +471,11 @@ function evalDay(date){
   const full = total>0 && c.can===total;
   const possible = total>0 && c.no===0 && c.none===0;
   const score = c.can*100 + c.try*10 + c.meh*5 - c.no*50;
-  return {c,list,common,total,full,possible,score};
+  const gc = {};
+  list.filter(x=>x.e.status!=='no').forEach(x=>(x.e.games||[]).forEach(g=>gc[g]=(gc[g]||0)+1));
+  const gmax = Math.max(0, ...Object.values(gc));
+  const topGames = gmax ? Object.keys(gc).filter(g=>gc[g]===gmax) : [];
+  return {c,list,common,total,full,possible,score,topGames,gc};
 }
 /* barva shody: nikdo = červená, méně než půlka = světle červená, půlka a víc = oranžová, všichni = zelená */
 function matchLevel(ev){
@@ -519,7 +550,7 @@ function renderTable(){
       const ct = ev.c.can && ev.common ? commonText(ev.common) : '';
       const cts = ev.c.can && ev.common && !ev.common.clash ? ev.common.start : '';
       const dd = days[evals.indexOf(ev)];
-      h += `<th class="${dd.getMonth()!==m0.getMonth()?'out':''} ${iso(dd)<t?'past':''}"><span class="mpill m-${lvl}" title="Může ${ev.c.can} z ${ev.total}${ct?' · '+ct:''}">${lvl==='all'?'<i class="ti ti-star" aria-hidden="true"></i>':''}${ev.c.can}/${ev.total}</span>${ct?`<span class="ctime"><span class="ct-l">${ct}</span><span class="ct-s">${cts}</span></span>`:''}</th>`;
+      h += `<th class="${dd.getMonth()!==m0.getMonth()?'out':''} ${iso(dd)<t?'past':''}"><div class="cw"><span class="mpill m-${lvl}" title="Může ${ev.c.can} z ${ev.total}${ct?' · '+ct:''}">${lvl==='all'?'<i class="ti ti-star" aria-hidden="true"></i>':''}${ev.c.can}/${ev.total}</span>${ev.topGames.length?`<span class="tg">${gIcons(ev.topGames)}</span>`:''}</div>${ct?`<span class="ctime"><span class="ct-l">${ct}</span><span class="ct-s">${cts}</span></span>`:''}</th>`;
     });
     h += `</tr></thead><tbody>`;
     for(const p of players){
@@ -527,10 +558,11 @@ function renderTable(){
       h += `<tr class="${mine?'mine':''}"><td class="pc"><div class="pname">${erb(p,'md')}<span class="nm">${esc(p.name)}</span>${mine?'<span class="you">ty</span>':''}</div></td>`;
       for(const d of days){
         const ds = iso(d), e = Store.entry(ds,p.id);
-        const tip = e ? `${p.name}: ${STATUSES[e.status].label}${timeText(e)?' ('+timeText(e)+')':''}` : `${p.name}: nevyplněno`;
+        const tip = e ? `${p.name}: ${STATUSES[e.status].label}${timeText(e)?' ('+timeText(e)+')':''}${e.games&&e.games.length&&e.status!=='no'?' · '+e.games.map(g=>gameById(g)?.name).filter(Boolean).join(', '):''}` : `${p.name}: nevyplněno`;
         const past = ds < t;
         const inner = e ? `<i class="ti ti-${STATUSES[e.status].icon}" aria-hidden="true"></i>${e.status!=='no'&&e.from?`<small>${e.from}</small>`:''}` : (mine&&!past?'<i class="ti ti-plus" aria-hidden="true" style="font-size:14px"></i>':'');
-        h += `<td class="${d.getMonth()!==m0.getMonth()?'out':''} ${past?'past':''}"><button class="cell ${e?'s-'+e.status:'empty'} ${mine&&!past?'editable':''}" ${past?'disabled':mine?`data-edit="${ds}"`:`data-info="${ds}"`} title="${esc(tip)}" aria-label="${esc(tip)}">${inner}</button></td>`;
+        const hasG = e && e.status!=='no' && e.games && e.games.length;
+        h += `<td class="${d.getMonth()!==m0.getMonth()?'out':''} ${past?'past':''}"><div class="cw"><button class="cell ${hasG?'hg':''} ${e?'s-'+e.status:'empty'} ${mine&&!past?'editable':''}" ${past?'disabled':mine?`data-edit="${ds}"`:`data-info="${ds}"`} title="${esc(tip)}" aria-label="${esc(tip)}">${inner}</button>${hasG?`<span class="gms">${gIcons(e.games)}</span>`:''}</div></td>`;
       }
       h += `</tr>`;
     }
@@ -556,7 +588,7 @@ function renderList(){
         const badge = ev.full ? `<span class="badge s-can">Všichni můžou</span>` : ev.possible ? `<span class="badge s-try">Možná</span>` : '';
         return `<button class="bcard ${i===0?'top':''} ${ev.full?'full':''}" data-edit="${iso(x.d)}">
           <div class="bh"><span class="bd">${DAYS_LONG[x.d.getDay()]} ${dLabel(x.d)}</span>${badge}</div>
-          <div class="bs">${parts.join(' · ')}${ct?` · <b>${ct}</b>`:''}</div>
+          <div class="bs">${parts.join(' · ')}${ct?` · <b>${ct}</b>`:''}${ev.topGames.length?` <span class="tgi">${gIcons(ev.topGames)}</span>`:''}</div>
           <div class="avs">${ringAvatars(ev.list)}</div>
           ${missingOn(iso(x.d)).length?`<div class="miss"><span>Chybí:</span>${missingOn(iso(x.d)).map(p=>erb(p,'sm')).join('')}</div>`:''}</button>`;
       }).join('') + `</div>`;
@@ -579,7 +611,7 @@ function renderList(){
   h += `<div class="days">` + days.map(d=>{
     const ds=iso(d), ev=evalDay(ds), me=ui.me?Store.entry(ds,ui.me):null;
     const ct = commonText(ev.common);
-    const sum = ev.list.length ? `${ev.c.can}/${ev.total} může${ct&&ev.c.can?' · '+ct:''}` : 'nikdo zatím';
+    const sum = ev.list.length ? `${ev.c.can}/${ev.total} může${ct&&ev.c.can?' · '+ct:''}${ev.topGames.length?` <span class="tgi">${gIcons(ev.topGames)}</span>`:''}` : 'nikdo zatím';
     const my = !ui.me ? '' : me ? `<span class="mystat s-${me.status}"><i class="ti ti-${STATUSES[me.status].icon}" aria-hidden="true"></i>${STATUSES[me.status].short}${timeText(me)&&me.status!=='no'?' '+me.from:''}</span>` : ds < t ? '' : `<span class="mystat none"><i class="ti ti-plus" aria-hidden="true"></i>Zadat</span>`;
     const past = ds < t;
     return `<button class="day ${ds===t?'today':''} ${d.getDay()%6===0?'wknd':''} ${ev.full?'full':''} ${past?'past':''}" ${past?'disabled':ui.me?`data-edit="${ds}"`:'data-act="who"'}>
@@ -689,7 +721,7 @@ function openDay(ds){
   if(ds < iso(today())) return;
   if(!ui.me) return openWho();
   const d = parse(ds), cur = Store.entry(ds, ui.me);
-  const st = { status: cur?.status || null, from: cur?.from || DEFAULT_FROM, to: cur?.to || '' };
+  const st = { status: cur?.status || null, from: cur?.from || DEFAULT_FROM, to: cur?.to || '', games: (cur?.games||[]).slice() };
   const others = sortedPlayers().filter(p=>p.id!==ui.me);
   openModal(`<div class="mhead"><div><h3>${DAYS_LONG[d.getDay()]} ${dLabel(d)}</h3><p class="sub">Jak jsi na tom?</p></div><button class="close" data-act="close" aria-label="Zavřít"><i class="ti ti-x"></i></button></div>
     <div class="stats">${Object.entries(STATUSES).map(([k,s])=>`<button class="st s-${k}" data-st="${k}"><i class="ti ti-${s.icon}" aria-hidden="true"></i>${s.label}</button>`).join('')}</div>
@@ -699,7 +731,11 @@ function openDay(ds){
       <div class="times"><input class="txt" type="time" id="tf" value="${st.from}" aria-label="Od"><span>–</span><input class="txt" type="time" id="tt" value="${st.to}" aria-label="Do (nepovinné)"></div>
       <div style="font-size:12px;color:var(--ink3);margin-top:6px">„Do“ je nepovinné.</div>
     </div>
-    ${others.length?`<div class="others"><span class="label" style="margin:0 0 4px">Ostatní tento den</span>${others.map(p=>{const e=Store.entry(ds,p.id);return `<div class="orow">${erb(p,'sm')}<span class="nm">${esc(p.name)}</span>${e?`${statusChip(e.status)}<span style="color:var(--ink2);min-width:84px">${STATUSES[e.status].short}${timeText(e)?' · '+timeText(e):''}</span>`:'<span style="color:var(--ink3)">nevyplněno</span>'}</div>`;}).join('')}</div>`:''}
+    <div id="gamebox">
+      <span class="label">Co bys hrál? <span style="font-weight:400;color:var(--ink3)">(nepovinné, i víc her)</span></span>
+      <div class="gpick">${GAMES.map(g=>`<button class="gp" data-game="${g.id}"><img class="gi" src="${g.img}" alt="">${esc(g.name)}</button>`).join('')}</div>
+    </div>
+    ${others.length?`<div class="others"><span class="label" style="margin:0 0 4px">Ostatní tento den</span>${others.map(p=>{const e=Store.entry(ds,p.id);return `<div class="orow">${erb(p,'sm')}<span class="nm">${esc(p.name)}</span>${e?`${statusChip(e.status)}<span style="color:var(--ink2);min-width:84px">${STATUSES[e.status].short}${timeText(e)?' · '+timeText(e):''}</span>${e.status!=='no'&&e.games?.length?`<span class="tgi">${gIcons(e.games)}</span>`:''}`:'<span style="color:var(--ink3)">nevyplněno</span>'}</div>`;}).join('')}</div>`:''}
     <div class="mfoot">
       ${cur?`<div class="left"><button class="btn danger" data-act="delentry"><i class="ti ti-trash" aria-hidden="true"></i>Smazat zápis</button></div>`:''}
       <button class="btn" data-act="close">Zrušit</button>
@@ -708,10 +744,13 @@ function openDay(ds){
     const sync=()=>{
       m.querySelectorAll('.st').forEach(b=>b.classList.toggle('sel', b.dataset.st===st.status));
       m.querySelector('#timebox').style.display = st.status==='no' ? 'none' : '';
+      m.querySelector('#gamebox').style.display = st.status==='no' ? 'none' : '';
+      m.querySelectorAll('.gp').forEach(b=>b.classList.toggle('sel', st.games.includes(b.dataset.game)));
     };
     m.querySelector('#tf').addEventListener('input',e=>{st.from=e.target.value; m.querySelector('#derr').textContent='';});
     m.querySelector('#tt').addEventListener('input',e=>{st.to=e.target.value; m.querySelector('#derr').textContent='';});
     m.addEventListener('click',e=>{
+      const gb=e.target.closest('[data-game]'); if(gb){ const g=gb.dataset.game; st.games = st.games.includes(g) ? st.games.filter(x=>x!==g) : [...st.games, g]; sync(); }
       const s=e.target.closest('[data-st]'); if(s){ st.status=s.dataset.st; m.querySelector('#derr').textContent=''; sync(); }
       const act=e.target.closest('[data-act]')?.dataset.act;
       if(act==='saveday'){
@@ -721,7 +760,7 @@ function openDay(ds){
           if(!st.from){ err.textContent='Zadej, od kdy můžeš.'; return; }
           if(st.to && st.to<=st.from){ err.textContent='Čas „do“ musí být později než „od“.'; return; }
         }
-        Store.setEntry(ds, ui.me, st.status==='no' ? {status:'no'} : {status:st.status, from:st.from, to:st.to||''});
+        Store.setEntry(ds, ui.me, st.status==='no' ? {status:'no'} : {status:st.status, from:st.from, to:st.to||'', games:st.games.filter(gameById)});
         closeModal(); render();
       }
       if(act==='delentry'){ Store.setEntry(ds, ui.me, null); closeModal(); render(); }
