@@ -260,7 +260,7 @@ html[data-theme="dark"] .wait.ok{color:var(--can-ring)}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, where, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
 /* ================= Firebase ================= */
@@ -273,7 +273,8 @@ const firebaseConfig = {
   appId: "1:303830562536:web:2353165a29affc57533b5d"
 };
 const fbApp = initializeApp(firebaseConfig);
-const auth = getAuth(fbApp);
+// v prohlížečích uvnitř aplikací (Messenger, Instagram…) bývá úložiště omezené → záložně jen paměť
+const auth = initializeAuth(fbApp, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence] });
 const db = getFirestore(fbApp);
 const WAIT_DAYS = 14;    // „Čekáme na“: kolik dní dopředu se kontroluje
 // zápisy se načítají od začátku minulého měsíce (šetří bezplatné kvóty)
@@ -356,22 +357,34 @@ const Store = {
       deleteDoc(ref).catch(writeErr);
     }
   },
+  unsub: [],
   start(){
-    onSnapshot(collection(db,'players'), snap=>{
+    this.unsub.forEach(u=>u()); this.unsub=[];
+    this.unsub.push(onSnapshot(collection(db,'players'), snap=>{
       this.data.players = snap.docs.map(d=>({id:d.id, ...d.data()}));
       this.got.players = true; onData();
-    }, readErr);
+    }, readErr));
     const since = iso(monday(new Date(today().getFullYear(), today().getMonth()-1, 1)));
-    onSnapshot(query(collection(db,'entries'), where('date','>=',since)), snap=>{
+    this.unsub.push(onSnapshot(query(collection(db,'entries'), where('date','>=',since)), snap=>{
       const m = {};
       snap.forEach(d=>{ const e=d.data(); m[e.date+'|'+e.pid]=e; });
       this.data.entries = m;
       this.got.entries = true; onData();
-    }, readErr);
+    }, readErr));
   },
 };
 function writeErr(e){ console.error(e); toast('Uložení se nepovedlo – zkontroluj připojení'); }
-function readErr(e){ console.error(e); Store.error = e; render(); }
+let retries = 0;
+function readErr(e){
+  console.error(e);
+  // permission-denied hned po přihlášení = databáze ještě nedostala přihlašovací token → zkusit znovu
+  if(e && e.code==='permission-denied' && retries < 3 && auth.currentUser){
+    retries++;
+    auth.currentUser.getIdToken(true).then(()=>setTimeout(()=>Store.start(), 600*retries)).catch(()=>{ Store.error=e; render(); });
+    return;
+  }
+  Store.error = e; render();
+}
 let firstData = true;
 function onData(){
   if(!Store.ready) return;
@@ -455,7 +468,7 @@ function render(){
   if(Store.error){
     const code = Store.error.code || '';
     const hint = /admin-restricted|operation-not-allowed/.test(code) ? 'Ve Firebase není zapnuté anonymní přihlášení (Security → Authentication → Sign-in method → Anonymous).'
-      : /permission-denied/.test(code) ? 'Databáze odmítla přístup – zkontroluj pravidla Firestore (Rules).'
+      : /permission-denied/.test(code) ? 'Databáze odmítla přístup. Pokud máš odkaz otevřený v Messengeru, Instagramu apod., otevři ho v Safari nebo Chromu (⋯ → Otevřít v prohlížeči).'
       : /unavailable|network/.test(code) ? 'Nejsi připojený k internetu?' : '';
     $('#app').innerHTML = `<div class="empty-state" style="margin-top:24px"><p style="margin:0 0 8px;color:var(--no-fg);font-weight:700">Nepodařilo se připojit k databázi.</p><p style="margin:0 0 4px;font-size:14px">${esc(hint)}</p><p style="margin:0 0 12px;font-size:12px;color:var(--ink3)">${esc(code||Store.error.message||String(Store.error))}</p><button class="btn" onclick="location.reload()">Zkusit znovu</button></div>`;
     return;
@@ -762,7 +775,7 @@ syncThemeBtn();
 
 /* ================= Start ================= */
 render();
-onAuthStateChanged(auth, user=>{ if(user && !Store.ready && !Store.started){ Store.started=true; Store.start(); } });
+onAuthStateChanged(auth, user=>{ if(user && !Store.started){ Store.started=true; user.getIdToken().then(()=>Store.start()).catch(e=>{ Store.error=e; render(); }); } });
 signInAnonymously(auth).catch(e=>{ console.error(e); Store.error=e; render(); });
 </script>
 </body>
