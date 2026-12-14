@@ -54,10 +54,18 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px s
 .iconbtn{border:1px solid var(--line2);background:var(--card);width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
 .iconbtn:hover,.me:hover{border-color:var(--ink3)}
 @media (max-width:640px){
-  .logo{font-size:19px}
+  .logo{font-size:17px;gap:6px}
+  .logo i{font-size:20px}
+  .hbar{gap:6px;padding:8px 10px}
+  .seg button{padding:6px 9px}
+  .iconbtn{width:34px;height:34px}
+  .wrap{padding:0 10px 32px}
   .seg button span{display:none}
   .me .nm{display:none}
   .me{padding:3px}
+}
+@media (max-width:370px){
+  .logo span{display:none}
 }
 
 /* erb */
@@ -89,9 +97,16 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px s
 .s-no{background:var(--no-bg);color:var(--no-fg)}
 
 /* table view */
-.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto}
-table.grid{border-collapse:separate;border-spacing:0;width:100%;min-width:max-content}
-.grid th,.grid td{padding:5px;text-align:center;border-bottom:1px solid var(--line)}
+.week{margin-bottom:18px}
+.week h3{font-size:15px;margin:0 0 8px;color:var(--ink);font-weight:700}
+.week h3 span{color:var(--ink2);font-weight:600}
+.grid .out{opacity:.4}
+.grid td.past .cell,.grid th.past .mpill{opacity:.55}
+.pastweek h3{color:var(--ink3)}
+.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+table.grid{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
+.grid th,.grid td{padding:4px 3px;text-align:center;border-bottom:1px solid var(--line)}
+.grid tbody tr:last-child td{border-bottom:0}
 .grid thead th{font-size:13px;font-weight:600;color:var(--ink2);padding:8px 4px;position:relative}
 .grid thead th .dn{display:block;font-size:12px;color:var(--ink3);font-weight:600}
 .grid thead th.today{color:var(--accent)}
@@ -99,26 +114,42 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;min-width:max-co
 .grid thead th.wknd{background:var(--soft)}
 .grid thead th.full{color:var(--can-fg)}
 .grid thead th.full::after{content:"";position:absolute;left:4px;right:4px;bottom:-1px;height:3px;border-radius:2px;background:var(--can-ring)}
-.grid .pc{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;padding:6px 12px 6px 10px;border-right:1px solid var(--line);min-width:150px}
-.grid thead .pc{z-index:3}
-.pname{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
+.grid .pc{width:150px;background:var(--card);text-align:left;padding:6px 10px;border-right:1px solid var(--line)}
+.pname{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap;overflow:hidden}
+.pname .nm{overflow:hidden;text-overflow:ellipsis}
 .pname .you{font-size:11px;font-weight:700;color:var(--accent);background:var(--you-bg);border-radius:6px;padding:1px 6px}
 .grid tr.mine td{background:var(--soft)}
-.cell{width:58px;height:46px;border-radius:9px;border:1px dashed transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:16px;line-height:1.1;margin:0 auto;padding:0}
+.cell{width:100%;max-width:64px;height:46px;border-radius:9px;border:1px dashed transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:16px;line-height:1.1;margin:0 auto;padding:0}
 .cell small{font-size:11px;font-weight:700}
 .cell.empty{color:var(--ink3);background:transparent}
 .cell.editable.empty{border-color:var(--line2)}
 .cell.editable:hover{outline:2px solid var(--ink3);outline-offset:1px}
-.cell:not(.editable){cursor:default}
+.cell:not(.editable){cursor:pointer}
 .grid tr.match th{padding:8px 4px;border-bottom:2px solid var(--line2);background:var(--soft)}
 .grid tr.match th.pc{font-size:13px;font-weight:700;color:var(--ink)}
-.mpill{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:50px;padding:4px 8px;border-radius:8px;font-size:14px;font-weight:700}
+.mpill{display:inline-flex;align-items:center;justify-content:center;gap:3px;width:100%;max-width:64px;padding:4px 8px;border-radius:8px;font-size:14px;font-weight:700}
 .mpill i{font-size:14px}
 .m-none{background:#E24B4A;color:#fff}
 .m-low{background:#F7C1C1;color:#791F1F}
 .m-half{background:#EF9F27;color:#412402}
 .m-all{background:#639922;color:#fff}
-.ctime{display:block;font-weight:600;font-size:11px;color:var(--ink2);margin-top:3px}
+.ctime{display:block;font-weight:600;font-size:11px;color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-s,.dm-s{display:none}
+@media (max-width:640px){
+  .grid .pc{width:40px;padding:4px 3px;text-align:center}
+  .pname{justify-content:center}
+  .pname .nm,.pname .you,.grid .pc .lbl{display:none}
+  .grid th,.grid td{padding:3px 2px}
+  .grid thead th{font-size:12px;padding:6px 1px}
+  .cell{height:40px;border-radius:7px;font-size:14px}
+  .cell small{font-size:10px;letter-spacing:-.3px}
+  .mpill{font-size:12px;padding:3px 2px;border-radius:6px}
+  .mpill i{display:none}
+  .ct-l,.dm-l{display:none} .ct-s,.dm-s{display:inline}
+  .ctime{font-size:10px}
+  .me-ico{display:inline!important}
+}
+.me-ico{display:none;font-size:14px;color:var(--ink2)}
 
 /* list view */
 .best{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:22px}
@@ -131,6 +162,16 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;min-width:max-co
 .avs{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 .ring{position:relative;display:inline-flex;padding:3px;border-radius:10px}
 .ring .dot{position:absolute;right:-3px;bottom:-2px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;border:2px solid var(--card)}
+.miss{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;color:var(--ink2);border-top:1px dashed var(--line2);padding-top:8px}
+.miss .erb{opacity:.85}
+.wait{background:var(--card);border:1px solid var(--meh-ring);border-radius:var(--radius);padding:12px 16px;margin:-8px 0 22px}
+.wait .wh{font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:8px;color:var(--meh-fg)}
+html[data-theme="dark"] .wait .wh{color:var(--meh-ring)}
+.wait .wl{display:flex;flex-wrap:wrap;gap:8px 14px}
+.wait .wp{display:flex;align-items:center;gap:6px;font-weight:600}
+.wait .ws{font-size:12px;color:var(--ink3);margin-top:8px}
+.wait.ok{border-color:var(--line);color:var(--can-fg);font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+html[data-theme="dark"] .wait.ok{color:var(--can-ring)}
 .days{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .day{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--line);width:100%;border-left:0;border-right:0;border-top:0;background:transparent;text-align:left}
 .day:last-child{border-bottom:0}
@@ -234,7 +275,8 @@ const firebaseConfig = {
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
 const db = getFirestore(fbApp);
-const HISTORY_DAYS = 14; // kolik dní zpátky se načítá (šetří bezplatné kvóty)
+const WAIT_DAYS = 14;    // „Čekáme na“: kolik dní dopředu se kontroluje
+// zápisy se načítají od začátku minulého měsíce (šetří bezplatné kvóty)
 
 /* ================= Konfigurace ================= */
 const COLORS = ['#7F77DD','#534AB7','#3C3489','#378ADD','#185FA5','#1D9E75','#0F6E56','#639922','#EF9F27','#BA7517','#D85A30','#E24B4A','#A32D2D','#D4537E','#5E5E5E'];
@@ -268,6 +310,7 @@ const STATUSES = {
 };
 const DEFAULT_FROM = '20:00';
 const DAYS_SHORT = ['Ne','Po','Út','St','Čt','Pá','So'];
+const MONTHS = ['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
 const DAYS_LONG = ['Neděle','Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota'];
 
 /* ================= Úložiště =================
@@ -318,7 +361,7 @@ const Store = {
       this.data.players = snap.docs.map(d=>({id:d.id, ...d.data()}));
       this.got.players = true; onData();
     }, readErr);
-    const since = iso(addDays(today(), -HISTORY_DAYS));
+    const since = iso(monday(new Date(today().getFullYear(), today().getMonth()-1, 1)));
     onSnapshot(query(collection(db,'entries'), where('date','>=',since)), snap=>{
       const m = {};
       snap.forEach(d=>{ const e=d.data(); m[e.date+'|'+e.pid]=e; });
@@ -346,6 +389,7 @@ const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return
 const today = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
 const monday = d => { const x=new Date(d); const wd=(x.getDay()+6)%7; x.setDate(x.getDate()-wd); return x; };
 const dLabel = d => d.getDate()+'. '+(d.getMonth()+1)+'.';
+const isoWeek = d => { const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); const n=(x.getUTCDay()+6)%7; x.setUTCDate(x.getUTCDate()-n+3); const f=new Date(Date.UTC(x.getUTCFullYear(),0,4)); return 1+Math.round(((x-f)/864e5-3+((f.getUTCDay()+6)%7))/7); };
 const uid = () => Math.random().toString(36).slice(2,10);
 const avatar = id => AVATARS.find(a=>a.id===id) || AVATARS[0];
 
@@ -401,7 +445,7 @@ function commonText(cm){
 const ui = {
   view: ls.get(VIEW_KEY) || 'B',
   me: ls.get(ME_KEY),
-  start: monday(today()),
+  month: new Date(today().getFullYear(), today().getMonth(), 1),
   listStart: today(),
 };
 
@@ -435,40 +479,45 @@ function sortedPlayers(){
 }
 
 function renderTable(){
-  const days = Array.from({length:14},(_,i)=>addDays(ui.start,i));
   const t = iso(today());
   const players = sortedPlayers();
-  const range = `${dLabel(days[0])} – ${dLabel(days[13])}`;
-  let h = `<div class="toolbar"><h2>${range}</h2><div class="grow"></div><div class="nav">
-    <button class="btn" data-act="prev" aria-label="Předchozí týden"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+  const m0 = ui.month, m1 = new Date(m0.getFullYear(), m0.getMonth()+1, 0);
+  let h = `<div class="toolbar"><h2>${MONTHS[m0.getMonth()]} ${m0.getFullYear()}</h2><div class="grow"></div><div class="nav">
+    <button class="btn" data-act="prev" aria-label="Předchozí měsíc"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
     <button class="btn" data-act="today">Dnes</button>
-    <button class="btn" data-act="next" aria-label="Další týden"><i class="ti ti-chevron-right" aria-hidden="true"></i></button></div></div>%LEGEND%`;
+    <button class="btn" data-act="next" aria-label="Další měsíc"><i class="ti ti-chevron-right" aria-hidden="true"></i></button></div></div>%LEGEND%`;
   if(!players.length) return h + emptyState();
-  const evals = days.map(d=>evalDay(iso(d)));
-  h += `<div class="tablewrap"><table class="grid"><thead><tr><th class="pc">Hráč</th>`;
-  days.forEach((d,i)=>{
-    const cls = [iso(d)===t?'today':'', (d.getDay()%6===0)?'wknd':'', evals[i].full?'full':''].join(' ');
-    h += `<th class="${cls}"><span class="dn">${DAYS_SHORT[d.getDay()]}</span>${dLabel(d)}</th>`;
-  });
-  h += `</tr><tr class="match"><th class="pc">Shoda</th>`;
-  evals.forEach(ev=>{
-    const ct = commonText(ev.common);
-    const lvl = matchLevel(ev);
-    h += `<th><span class="mpill m-${lvl}">${lvl==='all'?'<i class="ti ti-star" aria-hidden="true"></i>':''}${ev.c.can}/${ev.total}</span>${ev.c.can&&ct?`<span class="ctime">${ct}</span>`:''}</th>`;
-  });
-  h += `</tr></thead><tbody>`;
-  for(const p of players){
-    const mine = p.id===ui.me;
-    h += `<tr class="${mine?'mine':''}"><td class="pc"><div class="pname">${erb(p,'md')}${esc(p.name)}${mine?'<span class="you">ty</span>':''}</div></td>`;
-    for(const d of days){
-      const ds = iso(d), e = Store.entry(ds,p.id);
-      const tip = e ? `${p.name}: ${STATUSES[e.status].label}${timeText(e)?' ('+timeText(e)+')':''}` : `${p.name}: nevyplněno`;
-      const inner = e ? `<i class="ti ti-${STATUSES[e.status].icon}" aria-hidden="true"></i>${e.status!=='no'&&e.from?`<small>${e.from}</small>`:''}` : (mine?'<i class="ti ti-plus" aria-hidden="true" style="font-size:14px"></i>':'');
-      h += `<td><button class="cell ${e?'s-'+e.status:'empty'} ${mine?'editable':''}" ${mine?`data-edit="${ds}"`:'tabindex="-1"'} title="${esc(tip)}" aria-label="${esc(tip)}">${inner}</button></td>`;
+  for(let ws = monday(m0); ws <= m1; ws = addDays(ws,7)){
+    const days = Array.from({length:7},(_,i)=>addDays(ws,i));
+    const evals = days.map(d=>evalDay(iso(d)));
+    h += `<section class="week ${days[6] < today() ? 'pastweek':''}"><h3>Týden ${isoWeek(days[0])} <span>· ${dLabel(days[0])} – ${dLabel(days[6])}</span></h3><div class="tablewrap"><table class="grid"><thead><tr><th class="pc"><span class="lbl">Hráč</span></th>`;
+    days.forEach((d,i)=>{
+      const cls = [iso(d)===t?'today':'', (d.getDay()%6===0)?'wknd':'', evals[i].full?'full':'', d.getMonth()!==m0.getMonth()?'out':'', iso(d)<t?'past':''].join(' ');
+      h += `<th class="${cls}"><span class="dn">${DAYS_SHORT[d.getDay()]}</span><span class="dm-l">${dLabel(d)}</span><span class="dm-s">${d.getDate()}.</span></th>`;
+    });
+    h += `</tr><tr class="match"><th class="pc"><span class="lbl">Shoda</span><i class="ti ti-users me-ico" aria-label="Shoda"></i></th>`;
+    evals.forEach(ev=>{
+      const lvl = matchLevel(ev);
+      const ct = ev.c.can && ev.common ? commonText(ev.common) : '';
+      const cts = ev.c.can && ev.common && !ev.common.clash ? ev.common.start : '';
+      const dd = days[evals.indexOf(ev)];
+      h += `<th class="${dd.getMonth()!==m0.getMonth()?'out':''} ${iso(dd)<t?'past':''}"><span class="mpill m-${lvl}" title="Může ${ev.c.can} z ${ev.total}${ct?' · '+ct:''}">${lvl==='all'?'<i class="ti ti-star" aria-hidden="true"></i>':''}${ev.c.can}/${ev.total}</span>${ct?`<span class="ctime"><span class="ct-l">${ct}</span><span class="ct-s">${cts}</span></span>`:''}</th>`;
+    });
+    h += `</tr></thead><tbody>`;
+    for(const p of players){
+      const mine = p.id===ui.me;
+      h += `<tr class="${mine?'mine':''}"><td class="pc"><div class="pname">${erb(p,'md')}<span class="nm">${esc(p.name)}</span>${mine?'<span class="you">ty</span>':''}</div></td>`;
+      for(const d of days){
+        const ds = iso(d), e = Store.entry(ds,p.id);
+        const tip = e ? `${p.name}: ${STATUSES[e.status].label}${timeText(e)?' ('+timeText(e)+')':''}` : `${p.name}: nevyplněno`;
+        const past = ds < t;
+        const inner = e ? `<i class="ti ti-${STATUSES[e.status].icon}" aria-hidden="true"></i>${e.status!=='no'&&e.from?`<small>${e.from}</small>`:''}` : (mine&&!past?'<i class="ti ti-plus" aria-hidden="true" style="font-size:14px"></i>':'');
+        h += `<td class="${d.getMonth()!==m0.getMonth()?'out':''} ${past?'past':''}"><button class="cell ${e?'s-'+e.status:'empty'} ${mine&&!past?'editable':''}" ${mine&&!past?`data-edit="${ds}"`:`data-info="${ds}"`} title="${esc(tip)}" aria-label="${esc(tip)}">${inner}</button></td>`;
+      }
+      h += `</tr>`;
     }
-    h += `</tr>`;
+    h += `</tbody></table></div></section>`;
   }
-  h += `</tbody></table></div>`;
   if(!ui.me) h += `<p style="color:var(--ink2);font-size:14px">Chceš zapisovat? Klikni nahoře na „Kdo jsi?“.</p>`;
   return h;
 }
@@ -490,11 +539,17 @@ function renderList(){
         return `<button class="bcard ${i===0?'top':''} ${ev.full?'full':''}" data-edit="${iso(x.d)}">
           <div class="bh"><span class="bd">${DAYS_LONG[x.d.getDay()]} ${dLabel(x.d)}</span>${badge}</div>
           <div class="bs">${parts.join(' · ')}${ct?` · <b>${ct}</b>`:''}</div>
-          <div class="avs">${ringAvatars(ev.list)}</div></button>`;
+          <div class="avs">${ringAvatars(ev.list)}</div>
+          ${missingOn(iso(x.d)).length?`<div class="miss"><span>Chybí:</span>${missingOn(iso(x.d)).map(p=>erb(p,'sm')).join('')}</div>`:''}</button>`;
       }).join('') + `</div>`;
     } else {
       h += `<div class="empty-state" style="margin-bottom:22px">Zatím nikdo nezadal, že může. Buď první!</div>`;
     }
+    // na koho čekáme: kdo nemá žádný zápis na příštích WAIT_DAYS dní
+    const waiting = players.filter(p=>!Array.from({length:WAIT_DAYS},(_,i)=>iso(addDays(today(),i))).some(ds=>Store.entry(ds,p.id)));
+    h += waiting.length
+      ? `<div class="wait"><div class="wh"><i class="ti ti-hourglass" aria-hidden="true"></i>Čekáme na</div><div class="wl">${waiting.map(p=>`<span class="wp">${erb(p,'sm')}${esc(p.name)}</span>`).join('')}</div><div class="ws">Nezadali nic na příštích ${WAIT_DAYS} dní.</div></div>`
+      : `<div class="wait ok"><i class="ti ti-check" aria-hidden="true"></i>Všichni už něco vyplnili na příštích ${WAIT_DAYS} dní.</div>`;
   }
   const days = Array.from({length:14},(_,i)=>addDays(ui.listStart,i));
   h += `<div class="toolbar"><h2>Dny</h2><div class="grow"></div><div class="nav">
@@ -514,6 +569,8 @@ function renderList(){
   }).join('') + `</div>`;
   return h;
 }
+
+function missingOn(ds){ return sortedPlayers().filter(p=>!Store.entry(ds,p.id)); }
 
 function ringAvatars(list){
   const order = {can:0,try:1,meh:2,no:3};
@@ -665,16 +722,16 @@ function toggleMenu(){
 document.addEventListener('click',e=>{
   const menu=$('.menu');
   if(menu && !e.target.closest('.menu') && !e.target.closest('#menuBtn')) menu.remove();
-  const ed=e.target.closest('[data-edit]'); if(ed && !e.target.closest('.modal')) return openDay(ed.dataset.edit);
+  const ed=e.target.closest('[data-edit],[data-info]'); if(ed && !e.target.closest('.modal')) return openDay(ed.dataset.edit||ed.dataset.info);
   const pick=e.target.closest('[data-pick]'); if(pick){ ui.me=pick.dataset.pick; ls.set(ME_KEY,ui.me); closeModal(); render(); return; }
   const el=e.target.closest('[data-act]'); if(!el) return;
   const act=el.dataset.act;
   if(act==='closebg' && e.target!==el) return;
   switch(act){
     case 'close': case 'closebg': closeModal(); break;
-    case 'prev': ui.start=addDays(ui.start,-7); render(); break;
-    case 'next': ui.start=addDays(ui.start,7); render(); break;
-    case 'today': ui.start=monday(today()); render(); break;
+    case 'prev': ui.month=new Date(ui.month.getFullYear(), ui.month.getMonth()-1, 1); render(); break;
+    case 'next': ui.month=new Date(ui.month.getFullYear(), ui.month.getMonth()+1, 1); render(); break;
+    case 'today': ui.month=new Date(today().getFullYear(), today().getMonth(), 1); render(); break;
     case 'lprev': ui.listStart=addDays(ui.listStart,-7); render(); break;
     case 'lnext': ui.listStart=addDays(ui.listStart,7); render(); break;
     case 'ltoday': ui.listStart=today(); render(); break;
